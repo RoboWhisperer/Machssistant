@@ -1,0 +1,20 @@
+[Unit]
+Description=Mach voice assistant
+After=network-online.target sound.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=__ROOT__
+ExecStart=__ROOT__/.venv/bin/mach --config __ROOT__/config.toml daemon
+Environment=PYTHONUNBUFFERED=1
+Restart=on-failure
+RestartSec=3
+# A heavy Freebuff run must not take the screen down with it.
+MemoryHigh=2G
+MemoryMax=3G
+# The microphone and speaker belong to the audio group.
+SupplementaryGroups=audio
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,14 @@
+[Unit]
+Description=Mach panel (Chromium kiosk)
+After=mach.service graphical-session.target
+Wants=mach.service
+
+[Service]
+Type=simple
+Environment=MACH_URL=http://127.0.0.1:8765/
+ExecStart=__ROOT__/scripts/kiosk.sh
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

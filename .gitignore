@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+config.toml
+.dev/
+.pytest_cache/
+.impeccable/mocks/
+.impeccable/questions/
+.impeccable/review/
+.impeccable/critique/
+.freebuff/

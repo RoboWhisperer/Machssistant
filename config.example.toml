@@ -1,0 +1,57 @@
+# Mach configuration. Copy to config.toml and edit.
+# Paths accept ~ . Relative paths resolve from the project root.
+
+[audio]
+# Leave empty to use the system default input/output.
+input_device = ""
+# Mic gain applied before recognition, 0.5 to 3.0. Raise it if "Mach" is missed.
+gain = 1.0
+# Silence that ends the question, in milliseconds.
+silence_ms = 900
+# Hard stop on a long question, in seconds.
+max_utterance_s = 15
+
+[voice]
+model = "~/mach/models/en_US-lessac-medium.onnx"
+# Below 1.0 speaks faster, above 1.0 slower.
+length_scale = 1.0
+# Device for aplay, empty for default. Example: "plughw:1,0"
+output_device = ""
+
+[wake]
+phrase = "mach"
+model = "~/mach/models/vosk-model-small-en-us-0.15"
+# Extra spellings the recognizer may return for the wake word.
+alternates = ["mock", "mark", "mach's"]
+# 0.0 to 1.0. Higher needs a louder, clearer "Mach".
+sensitivity = 0.6
+
+[brain]
+# Freebuff works in this folder. Make it a git repo so its work is reviewable.
+workspace = "~/mach/workspace"
+# Arguments passed to the CLI. --continue keeps one conversation, so follow-up
+# questions have context.
+freebuff_args = ["--continue"]
+# The CLI runs in this tmux session. Attach to it over SSH to watch and type:
+#   ssh -t noah@<pi> tmux attach -t mach
+tmux_session = "mach"
+# How long one question may take before Mach stops waiting, in seconds.
+timeout_s = 300
+# Spoken answers are cut to this many words. The full text stays on screen.
+max_speech_words = 70
+# Sent before every question so answers suit speech.
+instruction = "Answer as a voice assistant. Use at most two short sentences that read naturally aloud. No markdown, no code, no lists, no questions back to me. If a tool helps, use it."
+
+[server]
+# 127.0.0.1 keeps the panel on this machine. scripts/remote.sh sets 0.0.0.0 and a token
+# so one other computer, on your Tailscale network, can watch and control Mach.
+host = "127.0.0.1"
+port = 8765
+# Any address that is not this machine must send this word. Empty means: read it from
+# ~/.config/mach/token, which scripts/remote.sh writes.
+access_token = ""
+
+[memory]
+# Warn when the Freebuff process passes this RSS, and stop it between runs past the limit.
+warn_rss_mb = 1200
+max_rss_mb = 1800

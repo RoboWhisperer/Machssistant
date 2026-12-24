@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mach"
+version = "0.1.0"
+description = "Mach: a voice assistant appliance that speaks what the Freebuff CLI finds"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.110",
+  "uvicorn>=0.29",
+  "vosk>=0.3.45",
+  "piper-tts>=1.2",
+  "numpy>=1.24",
+]
+
+[project.optional-dependencies]
+# Microphone capture. Not needed for `mach ask`, `mach transcribe` or the UI.
+audio = ["sounddevice>=0.4.6"]
+
+[project.scripts]
+mach = "mach.__main__:main"
+
+[tool.setuptools]
+packages = ["mach", "mach.audio", "mach.brain", "mach.server", "mach.wake"]
+
+[tool.setuptools.package-data]
+mach = ["web/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

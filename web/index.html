@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Mach, a voice assistant that speaks what Freebuff finds.">
+<title>Mach</title>
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body data-state="idle">
+<div class="app">
+
+  <header class="masthead">
+    <h1 class="mark">Mach</h1>
+    <p class="meta"><span id="clock">--:--</span></p>
+  </header>
+
+  <section class="gauge" aria-label="Mach meter">
+    <svg class="dial" viewBox="0 0 448 220" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <g id="ticks" class="ticks"></g>
+      <g id="labels" class="labels"></g>
+      <circle class="hub-ring" cx="224" cy="192" r="7"></circle>
+      <circle class="hub-core" cx="224" cy="192" r="3.2"></circle>
+      <g id="needle" class="needle" transform="rotate(-70 224 192)">
+        <line class="needle-arm" x1="224" y1="192" x2="224" y2="42"></line>
+        <line class="needle-tail" x1="224" y1="192" x2="224" y2="216"></line>
+      </g>
+    </svg>
+    <div class="readout">
+      <p class="number"><span id="mach-number">0.00</span><span class="unit">MACH</span></p>
+      <p class="cap" id="state-word" role="status" aria-live="polite">READY</p>
+    </div>
+  </section>
+
+  <main class="log" id="log">
+    <div class="empty" id="empty">
+      <p class="empty-lead">Say “Mach”</p>
+      <p class="empty-sub">Ask anything. Freebuff does the work, and Mach says the answer out loud.</p>
+      <p class="empty-hint">Hold the button if the room is loud</p>
+    </div>
+  </main>
+
+  <footer class="dock">
+    <button class="talk" id="talk" type="button" aria-pressed="false">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="9" y="3" width="6" height="11" rx="3"></rect>
+        <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"></path>
+        <path d="M12 18v3"></path>
+      </svg>
+      <span>Hold to talk</span>
+    </button>
+    <button class="stop" id="stop" type="button" aria-label="Stop" hidden>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <rect class="solid" x="7" y="7" width="10" height="10"></rect>
+      </svg>
+    </button>
+  </footer>
+
+</div>
+<script src="/assets/app.js"></script>
+</body>
+</html>

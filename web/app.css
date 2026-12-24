@@ -1,0 +1,528 @@
+/* Mach — the 7" panel.
+   An instrument face, not a chat window. Enamel ground, ink text, one signal red that
+   belongs to the moving part and to the stop control. The needle is the only ornament. */
+
+@font-face {
+  font-family: "Archivo";
+  src: url("/assets/fonts/Archivo.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: block;
+}
+
+:root {
+  --enamel: #e8e6df;
+  --enamel-deep: #dddbd3;
+  --ink: #14171a;
+  --ink-2: #3f4548;
+  --ink-3: #5a6063;
+  --rule: #c7c5bb;
+  --plate: #171b1e;
+  --plate-ink: #edeae2;
+  --plate-dim: #8c9295;
+  --signal: #b8341d;
+  /* The same signal printed on the dark plate: lighter, so it keeps 3:1 against the graphite. */
+  --signal-plate: #c23a22;
+
+  --sans: "Archivo", "Helvetica Neue", system-ui, sans-serif;
+  --row: 44px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--enamel);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  /* The panel is touched, never scrolled as a page. */
+  touch-action: manipulation;
+  user-select: none;
+}
+
+::selection { background: var(--signal); color: #fff; }
+
+.app {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 18px calc(12px + env(safe-area-inset-bottom));
+  gap: 0;
+}
+
+/* ------------------------------------------------------------------ masthead */
+
+.masthead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 9px;
+  border-bottom: 1.5px solid var(--ink);
+  flex: none;
+}
+
+.mark {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  font-variation-settings: "wdth" 84, "wght" 700;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  text-indent: 0.34em;
+  line-height: 1;
+}
+
+.meta {
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variation-settings: "wdth" 96, "wght" 600;
+  letter-spacing: 0.16em;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+body[data-state="error"] #state-word,
+body[data-state="offline"] #state-word { color: var(--signal); }
+
+/* --------------------------------------------------------------------- gauge */
+
+.gauge {
+  position: relative;
+  margin-top: 12px;
+  background: var(--plate);
+  border-radius: 2px;
+  flex: none;
+}
+
+.dial {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ticks line {
+  stroke: var(--plate-ink);
+  stroke-width: 1;
+  opacity: 0.5;
+}
+
+.ticks line.major {
+  stroke-width: 1.6;
+  opacity: 0.92;
+}
+
+.labels text {
+  fill: var(--plate-dim);
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 600;
+  font-variation-settings: "wdth" 88, "wght" 600;
+  letter-spacing: 0.06em;
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.hub-ring {
+  fill: var(--plate);
+  stroke: var(--plate-dim);
+  stroke-width: 1.2;
+}
+
+.hub-core {
+  fill: var(--signal-plate);
+}
+
+.needle-arm {
+  stroke: var(--signal-plate);
+  stroke-width: 2.4;
+  stroke-linecap: butt;
+}
+
+.needle-tail {
+  stroke: var(--signal-plate);
+  stroke-width: 2.4;
+  opacity: 0.55;
+}
+
+#needle {
+  will-change: transform;
+}
+
+.readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px 12px;
+  margin: -6px 0 0;
+}
+
+.number {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  color: var(--plate-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+#mach-number {
+  font-size: 32px;
+  font-weight: 600;
+  font-variation-settings: "wdth" 80, "wght" 600;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
+}
+
+.unit {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--plate-dim);
+}
+
+.cap {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--plate-ink);
+  text-transform: uppercase;
+  font-variation-settings: "wdth" 92, "wght" 700;
+}
+
+/* ----------------------------------------------------------------------- log */
+
+.log {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-top: 14px;
+  padding-bottom: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+}
+
+.log::-webkit-scrollbar { width: 5px; }
+.log::-webkit-scrollbar-track { background: transparent; }
+.log::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 3px; }
+
+/* Empty log: the invitation is anchored under the dial, the hint sits on the dock.
+   A conversation grows up from the dock instead. */
+.empty {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  padding-top: 6px;
+}
+.empty-hint { margin-top: auto; }
+
+.empty-lead {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.08;
+  font-weight: 600;
+  font-variation-settings: "wdth" 92, "wght" 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.empty-sub {
+  margin: 9px 0 0;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+  max-width: 32ch;
+}
+
+.empty-hint {
+  margin: 20px 0 0;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* one exchange */
+
+.x { animation: rise 0.18s var(--ease) both; }
+.x + .x {
+  margin-top: 18px;
+  padding-top: 15px;
+  border-top: 1px solid var(--rule);
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.q {
+  margin: 0;
+  display: grid;
+  grid-template-columns: var(--row) 1fr;
+  gap: 10px;
+  font-size: 15.5px;
+  line-height: 1.38;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.at {
+  padding-top: 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.acts {
+  list-style: none;
+  margin: 10px 0 0 var(--row);
+  padding: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.act {
+  display: grid;
+  grid-template-columns: 9px 1fr;
+  column-gap: 8px;
+  align-items: baseline;
+  padding: 4px 0;
+}
+
+.tick {
+  width: 4px;
+  height: 4px;
+  background: var(--ink-3);
+  transform: translateY(-2px);
+}
+
+.act[data-status="fail"] .tick { background: var(--signal); }
+
+.act-text {
+  display: flex;
+  gap: 7px;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.verb {
+  flex: none;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.obj {
+  font-size: 12px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.act[data-status="run"] .obj::after {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin-left: 5px;
+  background: var(--ink-3);
+  animation: pulse 1.1s steps(2, end) infinite;
+}
+
+@keyframes pulse { 50% { opacity: 0.2; } }
+
+.acts-toggle {
+  appearance: none;
+  background: none;
+  border: 0;
+  margin: 6px 0 0 var(--row);
+  padding: 4px 0;
+  font: inherit;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--rule);
+  cursor: pointer;
+}
+
+.a {
+  margin: 11px 0 0 var(--row);
+  font-size: 18.5px;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: -0.004em;
+  color: var(--ink);
+  white-space: pre-wrap;
+  user-select: text;
+  text-wrap: pretty;
+}
+
+.a[data-streaming="true"]::after {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 15px;
+  margin-left: 5px;
+  background: var(--ink);
+  vertical-align: -2px;
+  animation: pulse 0.9s steps(2, end) infinite;
+}
+
+.notice {
+  margin: 12px 0 0;
+  display: grid;
+  grid-template-columns: var(--row) 1fr;
+  gap: 10px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.notice-tag {
+  padding-top: 2px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.notice[data-level="error"] .notice-tag,
+.notice[data-level="error"] .notice-text { color: var(--signal); }
+
+/* ---------------------------------------------------------------------- dock */
+
+.dock {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  padding-top: 13px;
+  border-top: 1.5px solid var(--ink);
+}
+
+.talk,
+.stop {
+  height: 62px;
+  border-radius: 2px;
+  font: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  touch-action: none;
+}
+
+.talk {
+  border: 1.5px solid var(--ink);
+  background: var(--enamel);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition: background-color 0.09s linear, color 0.09s linear;
+}
+
+.talk svg { stroke: currentColor; }
+
+.talk[aria-pressed="true"],
+.talk:active {
+  background: var(--ink);
+  color: var(--enamel);
+}
+
+.stop {
+  width: 62px;
+  border: 1.5px solid var(--signal);
+  background: transparent;
+  color: var(--signal);
+}
+
+.stop[hidden] { display: none; }
+.stop:active { background: var(--signal); color: var(--enamel); }
+
+.icon {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.stop .icon { stroke: currentColor; }
+.stop .solid { fill: currentColor; stroke: none; }
+
+/* ------------------------------------------------------------------- details */
+
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The official 7" panel is 800x480 native. Rotated to portrait it is 480x800; a
+   1024x600 panel rotated is 600x1024. Both must read as the same instrument. */
+@media (min-width: 520px) {
+  .app { padding: 18px 24px calc(16px + env(safe-area-inset-bottom)); }
+  .empty-lead { font-size: 34px; }
+  .a { font-size: 20px; }
+  .q { font-size: 16.5px; }
+  #mach-number { font-size: 38px; }
+  .talk, .stop { height: 68px; }
+  .stop { width: 68px; }
+}
+
+@media (min-height: 900px) {
+  .log { margin-top: 18px; }
+  .empty-lead { font-size: 36px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .x { animation: none; }
+  .act[data-status="run"] .obj::after,
+  .a[data-streaming="true"]::after { animation: none; opacity: 0.7; }
+  .talk { transition: none; }
+}

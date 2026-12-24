@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T03:45:00Z",
+  "title": "Design System: Mach",
+  "extensions": {
+    "colorMeta": {
+      "enamel": { "role": "neutral", "displayName": "Instrument Enamel", "canonical": "#E8E6DF", "tonalRamp": ["#22241f", "#3d4039", "#585c53", "#73776d", "#8f9389", "#abafa5", "#c9ccc2", "#e8e6df"] },
+      "ink": { "role": "neutral", "displayName": "Marking Ink", "canonical": "#14171A", "tonalRamp": ["#0b0d0f", "#14171a", "#272b2e", "#3f4548", "#5a6063", "#767c7f", "#9aa0a2", "#edeae2"] },
+      "plate": { "role": "neutral", "displayName": "Dial Graphite", "canonical": "#171B1E", "tonalRamp": ["#101315", "#171b1e", "#22262a", "#31363a", "#484e52", "#6b7175", "#9aa0a2", "#edeae2"] },
+      "signal-red": { "role": "primary", "displayName": "Signal Red", "canonical": "#B8341D", "tonalRamp": ["#3a0f07", "#5d180b", "#832212", "#a72c19", "#b8341d", "#d15a44", "#e5876f", "#f6c3b4"] },
+      "rule": { "role": "neutral", "displayName": "Hairline", "canonical": "#C7C5BB", "tonalRamp": ["#2a2b27", "#43443f", "#5e5f59", "#7b7c75", "#989a92", "#b2b3ab", "#c7c5bb", "#e8e6df"] }
+    },
+    "typographyMeta": {
+      "number": { "displayName": "Mach Reading", "purpose": "The measured value in the plate. Tabular, width 80." },
+      "lead": { "displayName": "Invitation", "purpose": "The empty-state line only." },
+      "answer": { "displayName": "Answer", "purpose": "What Mach says, as selectable prose." },
+      "question": { "displayName": "Question", "purpose": "The person's words, quieter than the answer." },
+      "label": { "displayName": "Machine Label", "purpose": "Action verbs, controls, the state word." },
+      "stamp": { "displayName": "Stamp", "purpose": "Time of each entry." }
+    },
+    "motion": [
+      { "name": "needle-ease", "value": "k = 1 - 0.0015^(dt/260)", "purpose": "Exponential ease-out on the needle angle; starts fast, settles without overshoot." },
+      { "name": "entry-rise", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "180 ms rise of a new log entry." },
+      { "name": "control-swap", "value": "0.09s linear", "purpose": "Talk control fill swap between enamel and ink." },
+      { "name": "pulse", "value": "steps(2, end) 1.1s", "purpose": "Square marker for a pending action or a streaming answer. Removed under reduced motion." }
+    ],
+    "breakpoints": [
+      { "name": "panel", "value": "480px", "purpose": "Official 7\" touchscreen in portrait: the tuned size." },
+      { "name": "panel-wide", "value": "520px", "purpose": "Wider 7\" panels (600x1024); padding, prose and controls step up." },
+      { "name": "tall", "value": "900px", "purpose": "Extra height goes to the log." }
+    ]
+  },
+  "components": [
+    {
+      "name": "Talk control",
+      "kind": "button",
+      "refersTo": "talk-button",
+      "description": "Hold to speak. The guaranteed way in when the room is loud or the wake word misses.",
+      "html": "<button class=\"ds-talk\" type=\"button\"><svg viewBox=\"0 0 24 24\" width=\"19\" height=\"19\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"></rect><path d=\"M5.5 11.5a6.5 6.5 0 0 0 13 0\"></path><path d=\"M12 18v3\"></path></svg><span>Hold to talk</span></button>",
+      "css": ".ds-talk{display:flex;align-items:center;justify-content:center;gap:10px;height:62px;border:1.5px solid var(--ink,#14171A);border-radius:2px;background:var(--enamel,#E8E6DF);color:var(--ink,#14171A);font-family:Archivo,system-ui,sans-serif;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;transition:background-color .09s linear,color .09s linear;cursor:pointer}.ds-talk:hover{background:#DDDBD3}.ds-talk:active,.ds-talk[aria-pressed=\"true\"]{background:#14171A;color:#E8E6DF}.ds-talk:focus-visible{outline:2px solid #B8341D;outline-offset:2px}"
+    },
+    {
+      "name": "Stop control",
+      "kind": "button",
+      "refersTo": "stop-button",
+      "description": "Cuts the run or the voice. Shown only while Mach works or speaks.",
+      "html": "<button class=\"ds-stop\" type=\"button\" aria-label=\"Stop\"><svg viewBox=\"0 0 24 24\" width=\"19\" height=\"19\"><rect x=\"7\" y=\"7\" width=\"10\" height=\"10\" fill=\"currentColor\"></rect></svg></button>",
+      "css": ".ds-stop{width:62px;height:62px;border:1.5px solid #B8341D;border-radius:2px;background:transparent;color:#B8341D;display:flex;align-items:center;justify-content:center;cursor:pointer}.ds-stop:active{background:#B8341D;color:#E8E6DF}.ds-stop:focus-visible{outline:2px solid #B8341D;outline-offset:2px}"
+    },
+    {
+      "name": "Gauge plate",
+      "kind": "custom",
+      "refersTo": "gauge-plate",
+      "description": "The dial field: scale, needle and the two readings at its foot.",
+      "html": "<div class=\"ds-plate\"><svg viewBox=\"0 0 448 120\" width=\"100%\" aria-hidden=\"true\"><g stroke=\"#EDEAE2\" stroke-width=\"1\" opacity=\".92\"><line x1=\"224\" y1=\"118\" x2=\"224\" y2=\"18\"></line><line x1=\"120\" y1=\"160\" x2=\"140\" y2=\"118\"></line><line x1=\"328\" y1=\"160\" x2=\"308\" y2=\"118\"></line></g></svg><div class=\"ds-plate-foot\"><span class=\"ds-number\">0.36</span><span class=\"ds-unit\">MACH</span><span class=\"ds-state\">WORKING</span></div></div>",
+      "css": ".ds-plate{background:#171B1E;border-radius:2px;padding:0 0 12px;color:#EDEAE2;font-family:Archivo,system-ui,sans-serif}.ds-plate-foot{display:flex;align-items:baseline;gap:12px;padding:0 16px}.ds-number{font-size:32px;font-weight:600;font-variation-settings:'wdth' 80;letter-spacing:-.01em;font-variant-numeric:tabular-nums}.ds-unit{font-size:9.5px;font-weight:700;letter-spacing:.2em;color:#8C9295}.ds-state{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase}"
+    },
+    {
+      "name": "Action row",
+      "kind": "custom",
+      "description": "One tool call, in the chain between question and answer.",
+      "html": "<li class=\"ds-act\"><span class=\"ds-tick\"></span><span class=\"ds-verb\">ran</span><span class=\"ds-obj\">python3 --version</span></li>",
+      "css": ".ds-act{display:grid;grid-template-columns:9px 1fr;column-gap:8px;align-items:baseline;padding:4px 0;list-style:none;font-family:Archivo,system-ui,sans-serif}.ds-tick{width:4px;height:4px;background:#5A6063;transform:translateY(-2px)}.ds-verb{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#3F4548}.ds-obj{font-size:12px;color:#5A6063;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:7px}"
+    },
+    {
+      "name": "Notice",
+      "kind": "custom",
+      "description": "What the machine says about itself: a missing model, a warning, a stopped run.",
+      "html": "<p class=\"ds-notice\"><span class=\"ds-tag\">WARN</span><span>Wake word model missing: ~/mach/models/vosk-model-small-en-us-0.15</span></p>",
+      "css": ".ds-notice{display:grid;grid-template-columns:44px 1fr;gap:10px;font-family:Archivo,system-ui,sans-serif;font-size:12.5px;line-height:1.4;color:#3F4548;margin:12px 0 0}.ds-tag{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#5A6063;padding-top:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Machmeter",
+    "overview": "Mach is a measuring instrument for a conversation. The panel is the face of a gauge that reads the speed of a spoken exchange. At rest the needle parks below zero, listening opens it, working makes it hunt, and speaking lets it ride the real level of the voice.",
+    "keyCharacteristics": [
+      "One dark instrument plate on an enamel page; everything else is ink on enamel.",
+      "The needle is the only moving part, and it moves on real levels.",
+      "One signal red per screen, and only for the needle and Stop.",
+      "Hairline rules and square ticks; 2 px corners; no shadow anywhere.",
+      "Answers are prose that can be selected, copied and read again."
+    ],
+    "rules": [
+      { "name": "The One Red Rule", "body": "Signal Red is the needle and the Stop control. It is not a link colour, not a heading colour, not an accent on a card.", "section": "colors" },
+      { "name": "The Daylight Rule", "body": "The page stays light. Darkness belongs to the plate, which is small and reads as a hole in the paper, not as a theme.", "section": "colors" },
+      { "name": "The One Family Rule", "body": "No second typeface. Width and weight carry every distinction.", "section": "typography" },
+      { "name": "The Readable At Arm's Length Rule", "body": "Nothing a person must read for meaning goes below 10.5px, and prose never goes below 15px.", "section": "typography" }
+    ],
+    "dos": [
+      "Do keep the needle on real data. If there is no level, park it.",
+      "Do put state in words as well as in motion.",
+      "Do keep body text at 7:1 or better and label text at 4.5:1 or better.",
+      "Do let an answer be selected and copied.",
+      "Do keep touch targets at 48 px or larger."
+    ],
+    "donts": [
+      "Don't add a card, a bubble, an avatar, or a rounded container to hold a message.",
+      "Don't introduce a second accent colour, a gradient, a glass panel, or a glow.",
+      "Don't use a spinner.",
+      "Don't set the body in a monospace face.",
+      "Don't put a kicker above a heading."
+    ]
+  }
+}
