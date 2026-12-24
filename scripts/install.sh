@@ -32,6 +32,14 @@ say "2/8 Python environment"
 if [ ! -d "${VENV}" ]; then python3 -m venv "${VENV}"; fi
 "${VENV}/bin/pip" install --quiet --upgrade pip
 "${VENV}/bin/pip" install --quiet -e "${ROOT}[audio]"
+# The mach command, in a folder every shell has on PATH.
+mkdir -p "${HOME_DIR}/.local/bin"
+cat > "${HOME_DIR}/.local/bin/mach" <<EOF
+#!/bin/sh
+exec "${VENV}/bin/mach" --config "${ROOT}/config.toml" "\$@"
+EOF
+chmod +x "${HOME_DIR}/.local/bin/mach"
+echo "command: ${HOME_DIR}/.local/bin/mach"
 
 say "3/8 Freebuff CLI (Node.js in your home folder, no root)"
 export PATH="${HOME_DIR}/.local/bin:${HOME_DIR}/.local/node/bin:${PATH}"
@@ -54,6 +62,14 @@ if ! command -v freebuff >/dev/null 2>&1; then
 fi
 ln -sf "${HOME_DIR}/.local/node/bin/node" "${HOME_DIR}/.local/bin/node"
 echo "freebuff: $("${HOME_DIR}/.local/bin/freebuff" -v 2>/dev/null || echo 'on PATH')"
+# An SSH command without a terminal (ssh pi 'mach ...') does not read ~/.profile,
+# so ~/.ssh/rc puts ~/.local/bin on PATH for it.
+mkdir -p "${HOME_DIR}/.ssh"
+touch "${HOME_DIR}/.ssh/rc"
+chmod 600 "${HOME_DIR}/.ssh/rc"
+if ! grep -q 'mach: PATH for non-login SSH' "${HOME_DIR}/.ssh/rc"; then
+  printf '%s\n' '# mach: PATH for non-login SSH' 'if [ -d "$HOME/.local/bin" ]; then PATH="$HOME/.local/bin:$PATH"; export PATH; fi' >> "${HOME_DIR}/.ssh/rc"
+fi
 
 say "4/8 folders"
 mkdir -p "${MODELS}" "${MACH_DIR}/workspace"
@@ -118,4 +134,5 @@ Remove:   bash ${ROOT}/scripts/uninstall.sh
 
 Logs:  journalctl --user -u mach -f
 Panel: http://127.0.0.1:8765
+Command: mach ask "what is 12 times 9"
 EOF

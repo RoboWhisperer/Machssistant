@@ -47,7 +47,9 @@ echo "services removed"
 
 say "2/5 Python environment"
 rm -rf "${ROOT}/.venv"
-echo "removed ${ROOT}/.venv"
+rm -f "${HOME}/.local/bin/mach"
+sed -i '/# mach: PATH for non-login SSH/,+1d' "${HOME}/.ssh/rc" 2>/dev/null || true
+echo "removed ${ROOT}/.venv and the mach command"
 
 say "3/5 speech models and kiosk profile"
 rm -rf "${MACH_DIR}/models" "${MACH_DIR}/kiosk.sh" "${HOME}/.config/mach/chromium"
