@@ -50,7 +50,9 @@ echo "services removed"
 say "2/5 Python environment"
 rm -rf "${ROOT}/.venv"
 rm -f "${HOME}/.local/bin/mach"
-if [ -L /usr/local/bin/mach ]; then sudo rm -f /usr/local/bin/mach; fi
+for name in mach freebuff node; do
+  if [ -L "/usr/local/bin/${name}" ]; then sudo rm -f "/usr/local/bin/${name}"; fi
+done
 echo "removed ${ROOT}/.venv and the mach command"
 
 say "3/5 speech models and kiosk profile"

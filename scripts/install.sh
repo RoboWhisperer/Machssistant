@@ -68,14 +68,21 @@ echo "freebuff: $("${HOME_DIR}/.local/bin/freebuff" -v 2>/dev/null || echo 'on P
 
 say "4/8 folders"
 # An SSH command without a terminal (ssh pi 'mach ...') does not read ~/.profile.
-# Link the command into /usr/local/bin so it works from every shell.
-if [ -w /usr/local/bin ]; then
-  ln -sf "${HOME_DIR}/.local/bin/mach" /usr/local/bin/mach
-elif [ -t 0 ]; then
-  sudo ln -sf "${HOME_DIR}/.local/bin/mach" /usr/local/bin/mach
-else
-  echo "run this once so non-login SSH finds mach: sudo ln -sf ${HOME_DIR}/.local/bin/mach /usr/local/bin/mach"
-fi
+# Link the commands into /usr/local/bin so they work from every shell.
+link_path() {
+  local src="$1" dst="/usr/local/bin/$2"
+  if [ -w /usr/local/bin ]; then
+    ln -sf "${src}" "${dst}"
+  elif [ -t 0 ]; then
+    sudo ln -sf "${src}" "${dst}"
+  else
+    echo "run this once so non-login SSH finds $2: sudo ln -sf ${src} ${dst}"
+  fi
+}
+# freebuff starts with "#!/usr/bin/env node", so node must be on PATH too.
+link_path "${HOME_DIR}/.local/bin/mach" mach
+link_path "${HOME_DIR}/.local/bin/freebuff" freebuff
+link_path "${HOME_DIR}/.local/node/bin/node" node
 
 mkdir -p "${MODELS}" "${MACH_DIR}/workspace"
 if [ ! -d "${MACH_DIR}/workspace/.git" ]; then
