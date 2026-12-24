@@ -8,6 +8,8 @@ Type=simple
 WorkingDirectory=__ROOT__
 ExecStart=__ROOT__/.venv/bin/mach --config __ROOT__/config.toml daemon
 Environment=PYTHONUNBUFFERED=1
+# freebuff is installed in ~/.local/bin by install.sh; a user service does not get that PATH.
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
 Restart=on-failure
 RestartSec=3
 # A heavy Freebuff run must not take the screen down with it.

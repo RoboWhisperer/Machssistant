@@ -37,9 +37,10 @@ freebuff login          # the CLI needs your account
 ```
 
 `setup.sh` runs `install.sh`, turns on autostart, turns the panel to portrait and runs the
-selftest. `install.sh` alone makes a virtual environment, downloads the two models (about
-100 MB), raises swap to 2 GB, and enables two user services: `mach` (the daemon) and
-`mach-kiosk` (Chromium, full screen). Logs: `journalctl --user -u mach -f`.
+selftest. `install.sh` alone makes a virtual environment, installs Node.js and the Freebuff
+CLI in `~/.local`, downloads the two models (about 100 MB), raises swap to 2 GB, and enables
+two user services: `mach` (the daemon) and `mach-kiosk` (Chromium, full screen). Logs:
+`journalctl --user -u mach -f`.
 
 ## Scripts
 

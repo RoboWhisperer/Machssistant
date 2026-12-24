@@ -23,23 +23,43 @@ if [ "$(uname -m)" != "aarch64" ]; then
   echo "warning: this is $(uname -m), not aarch64. Mach will run, but the models are tuned for a Pi."
 fi
 
-say "1/7 system packages"
+say "1/8 system packages"
 sudo apt-get update -qq
 sudo apt-get install -y --no-install-recommends \
   python3-venv python3-pip alsa-utils git curl unzip libportaudio2 chromium cage tmux
 
-say "2/7 Python environment"
+say "2/8 Python environment"
 if [ ! -d "${VENV}" ]; then python3 -m venv "${VENV}"; fi
 "${VENV}/bin/pip" install --quiet --upgrade pip
 "${VENV}/bin/pip" install --quiet -e "${ROOT}[audio]"
 
-say "3/7 folders"
+say "3/8 Freebuff CLI (Node.js in your home folder, no root)"
+export PATH="${HOME_DIR}/.local/bin:${HOME_DIR}/.local/node/bin:${PATH}"
+if ! command -v freebuff >/dev/null 2>&1; then
+  if [ ! -x "${HOME_DIR}/.local/node/bin/node" ]; then
+    NODE_VERSION="v26.15.1"
+    case "$(uname -m)" in
+      aarch64) NODE_ARCH=arm64 ;;
+      x86_64) NODE_ARCH=x64 ;;
+      *) echo "no Node.js download for $(uname -m); install Node.js and freebuff by hand"; exit 1 ;;
+    esac
+    mkdir -p "${HOME_DIR}/.local/node"
+    curl -fL --progress-bar -o /tmp/node.tar.xz \
+      "https://nodejs.org/dist/${NODE_VERSION}/node-${NODE_VERSION}-linux-${NODE_ARCH}.tar.xz"
+    tar -xJf /tmp/node.tar.xz -C "${HOME_DIR}/.local/node" --strip-components=1
+    rm -f /tmp/node.tar.xz
+  fi
+  "${HOME_DIR}/.local/node/bin/npm" install -g freebuff@latest --prefix "${HOME_DIR}/.local"
+fi
+echo "freebuff: $("${HOME_DIR}/.local/bin/freebuff" -v 2>/dev/null || echo 'on PATH')"
+
+say "4/8 folders"
 mkdir -p "${MODELS}" "${MACH_DIR}/workspace"
 if [ ! -d "${MACH_DIR}/workspace/.git" ]; then
   git -C "${MACH_DIR}/workspace" init -q
 fi
 
-say "4/7 speech models (about 100 MB, once)"
+say "5/8 speech models (about 100 MB, once)"
 if [ ! -d "${MODELS}/${VOSK_MODEL}" ]; then
   curl -fL --progress-bar -o /tmp/vosk.zip "https://alphacephei.com/vosk/models/${VOSK_MODEL}.zip"
   unzip -q -o /tmp/vosk.zip -d "${MODELS}"
@@ -51,14 +71,14 @@ if [ ! -f "${MODELS}/${VOICE}.onnx" ]; then
   curl -fL --progress-bar -o "${MODELS}/${VOICE}.onnx.json" "${base}/${VOICE}.onnx.json"
 fi
 
-say "5/7 config"
+say "6/8 config"
 if [ ! -f "${ROOT}/config.toml" ]; then
   cp "${ROOT}/config.example.toml" "${ROOT}/config.toml"
   sed -i "s|~/mach/models|${MODELS}|g; s|~/mach/workspace|${MACH_DIR}/workspace|g" "${ROOT}/config.toml"
   echo "wrote ${ROOT}/config.toml"
 fi
 
-say "6/7 swap (a long Freebuff run must not starve the screen)"
+say "7/8 swap (a long Freebuff run must not starve the screen)"
 if [ -f /etc/dphys-swapfile ]; then
   conf=/etc/dphys-swapfile
   if grep -q '^CONF_SWAPSIZE=100$' "${conf}" 2>/dev/null; then
@@ -72,7 +92,7 @@ else
   echo "no dphys-swapfile; check swap by hand with: free -m"
 fi
 
-say "7/7 services and autostart"
+say "8/8 services and autostart"
 bash "${ROOT}/scripts/autostart.sh" on
 
 cat <<EOF
