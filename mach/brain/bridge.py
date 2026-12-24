@@ -122,14 +122,15 @@ class FreebuffBridge:
             except (OSError, subprocess.SubprocessError):
                 pass
 
-        # NODE_ENV=test is the CLI's own switch to keep its login token in the credentials
-        # file. Without it the CLI asks the desktop keyring on every start, and the Pi
-        # shows a "Create a password for the new keyring" dialog on the panel.
+        # No D-Bus for the CLI: at start it asks the desktop keyring for its login token,
+        # and the Pi then shows a "Create a password for the new keyring" dialog on the
+        # panel. With no session bus the keyring call fails at once and the CLI keeps
+        # the token in its credentials file, which is what it falls back to anyway.
         result = self._tmux(
             "new-session", "-d", "-s", self.session,
             "-x", str(WIDTH), "-y", str(HEIGHT),
             "-c", str(self.cfg.workspace),
-            "-e", "NODE_ENV=test",
+            "-e", "DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent-mach-dbus",
             exe, *self.cfg.freebuff_args,
         )
         if result.returncode != 0:
