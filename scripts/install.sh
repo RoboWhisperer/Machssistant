@@ -36,6 +36,9 @@ if [ ! -d "${VENV}" ]; then python3 -m venv "${VENV}"; fi
 mkdir -p "${HOME_DIR}/.local/bin"
 cat > "${HOME_DIR}/.local/bin/mach" <<EOF
 #!/bin/sh
+# Add Freebuff and Node.js to PATH so "mach ask" works in any shell, also over SSH.
+PATH="${HOME_DIR}/.local/bin:${HOME_DIR}/.local/node/bin:\$PATH"
+export PATH
 exec "${VENV}/bin/mach" --config "${ROOT}/config.toml" "\$@"
 EOF
 chmod +x "${HOME_DIR}/.local/bin/mach"
