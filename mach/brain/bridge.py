@@ -122,10 +122,14 @@ class FreebuffBridge:
             except (OSError, subprocess.SubprocessError):
                 pass
 
+        # NODE_ENV=test is the CLI's own switch to keep its login token in the credentials
+        # file. Without it the CLI asks the desktop keyring on every start, and the Pi
+        # shows a "Create a password for the new keyring" dialog on the panel.
         result = self._tmux(
             "new-session", "-d", "-s", self.session,
             "-x", str(WIDTH), "-y", str(HEIGHT),
             "-c", str(self.cfg.workspace),
+            "-e", "NODE_ENV=test",
             exe, *self.cfg.freebuff_args,
         )
         if result.returncode != 0:
