@@ -49,8 +49,10 @@ if ! command -v freebuff >/dev/null 2>&1; then
     tar -xJf /tmp/node.tar.xz -C "${HOME_DIR}/.local/node" --strip-components=1
     rm -f /tmp/node.tar.xz
   fi
+  ln -sf "${HOME_DIR}/.local/node/bin/node" "${HOME_DIR}/.local/bin/node"
   "${HOME_DIR}/.local/node/bin/npm" install -g freebuff@latest --prefix "${HOME_DIR}/.local"
 fi
+ln -sf "${HOME_DIR}/.local/node/bin/node" "${HOME_DIR}/.local/bin/node"
 echo "freebuff: $("${HOME_DIR}/.local/bin/freebuff" -v 2>/dev/null || echo 'on PATH')"
 
 say "4/8 folders"
