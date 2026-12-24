@@ -15,8 +15,8 @@ RestartSec=3
 # A heavy Freebuff run must not take the screen down with it.
 MemoryHigh=2G
 MemoryMax=3G
-# The microphone and speaker belong to the audio group.
-SupplementaryGroups=audio
+# No SupplementaryGroups=audio here: the user manager already starts the
+# service with the user's groups, and systemd 257+ rejects it in user units.
 
 [Install]
 WantedBy=default.target
