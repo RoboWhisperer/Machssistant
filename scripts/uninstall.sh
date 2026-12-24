@@ -41,14 +41,16 @@ say "1/5 stop and disable services"
 systemctl --user disable --now mach-kiosk.service mach.service 2>/dev/null || true
 rm -f "${HOME}/.config/systemd/user/mach.service" \
       "${HOME}/.config/systemd/user/mach-kiosk.service" \
-      "${HOME}/.config/autostart/mach-rotate.desktop"
+      "${HOME}/.config/autostart/mach-rotate.desktop" \
+      "${HOME}/.local/share/dbus-1/services/org.freedesktop.secrets.service"
+systemctl --user unmask gnome-keyring-daemon.socket gnome-keyring-daemon.service 2>/dev/null || true
 systemctl --user daemon-reload 2>/dev/null || true
 echo "services removed"
 
 say "2/5 Python environment"
 rm -rf "${ROOT}/.venv"
 rm -f "${HOME}/.local/bin/mach"
-sed -i '/# mach: PATH for non-login SSH/,+1d' "${HOME}/.ssh/rc" 2>/dev/null || true
+if [ -L /usr/local/bin/mach ]; then sudo rm -f /usr/local/bin/mach; fi
 echo "removed ${ROOT}/.venv and the mach command"
 
 say "3/5 speech models and kiosk profile"

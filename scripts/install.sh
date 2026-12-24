@@ -62,16 +62,18 @@ if ! command -v freebuff >/dev/null 2>&1; then
 fi
 ln -sf "${HOME_DIR}/.local/node/bin/node" "${HOME_DIR}/.local/bin/node"
 echo "freebuff: $("${HOME_DIR}/.local/bin/freebuff" -v 2>/dev/null || echo 'on PATH')"
-# An SSH command without a terminal (ssh pi 'mach ...') does not read ~/.profile,
-# so ~/.ssh/rc puts ~/.local/bin on PATH for it.
-mkdir -p "${HOME_DIR}/.ssh"
-touch "${HOME_DIR}/.ssh/rc"
-chmod 600 "${HOME_DIR}/.ssh/rc"
-if ! grep -q 'mach: PATH for non-login SSH' "${HOME_DIR}/.ssh/rc"; then
-  printf '%s\n' '# mach: PATH for non-login SSH' 'if [ -d "$HOME/.local/bin" ]; then PATH="$HOME/.local/bin:$PATH"; export PATH; fi' >> "${HOME_DIR}/.ssh/rc"
-fi
 
 say "4/8 folders"
+# An SSH command without a terminal (ssh pi 'mach ...') does not read ~/.profile.
+# Link the command into /usr/local/bin so it works from every shell.
+if [ -w /usr/local/bin ]; then
+  ln -sf "${HOME_DIR}/.local/bin/mach" /usr/local/bin/mach
+elif [ -t 0 ]; then
+  sudo ln -sf "${HOME_DIR}/.local/bin/mach" /usr/local/bin/mach
+else
+  echo "run this once so non-login SSH finds mach: sudo ln -sf ${HOME_DIR}/.local/bin/mach /usr/local/bin/mach"
+fi
+
 mkdir -p "${MODELS}" "${MACH_DIR}/workspace"
 if [ ! -d "${MACH_DIR}/workspace/.git" ]; then
   git -C "${MACH_DIR}/workspace" init -q
@@ -95,6 +97,19 @@ if [ ! -f "${ROOT}/config.toml" ]; then
   sed -i "s|~/mach/models|${MODELS}|g; s|~/mach/workspace|${MACH_DIR}/workspace|g" "${ROOT}/config.toml"
   echo "wrote ${ROOT}/config.toml"
 fi
+
+# Keep the desktop keyring dialog off the screen. The Freebuff CLI asks the
+# keyring for the login token at start, then uses its credentials file. With no
+# secrets service the ask fails at once, and no dialog pops up on the panel.
+mkdir -p "${HOME_DIR}/.local/share/dbus-1/services"
+cat > "${HOME_DIR}/.local/share/dbus-1/services/org.freedesktop.secrets.service" <<'EOF'
+[D-BUS Service]
+Name=org.freedesktop.secrets
+Exec=/bin/false
+EOF
+systemctl --user mask --now gnome-keyring-daemon.socket gnome-keyring-daemon.service 2>/dev/null || true
+pkill -f 'gnome-keyring-daemon --start' 2>/dev/null || true
+echo "keyring dialog off: the login token stays in the Freebuff credentials file"
 
 say "7/8 swap (a long Freebuff run must not starve the screen)"
 if [ -f /etc/dphys-swapfile ]; then
