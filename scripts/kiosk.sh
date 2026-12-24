@@ -16,6 +16,14 @@ if [ -z "${BROWSER}" ]; then
   exit 1
 fi
 
+# On a cold boot the desktop may start after this service. Wait for its display.
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+export WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-wayland-0}"
+for _ in $(seq 1 60); do
+  if [ -S "${XDG_RUNTIME_DIR}/${WAYLAND_DISPLAY}" ]; then break; fi
+  sleep 1
+done
+
 PROFILE="${HOME}/.config/mach/chromium"
 mkdir -p "${PROFILE}"
 

@@ -35,6 +35,9 @@ case "${ACTION}" in
   on)
     need_user_systemd
     write_units
+    # Older copies of mach-kiosk.service were wanted by graphical-session.target,
+    # which the Pi desktop never starts. Drop that link so the panel starts at login.
+    rm -f "${UNIT_DIR}/graphical-session.target.wants/mach-kiosk.service"
     systemctl --user daemon-reload
     systemctl --user enable --now "${UNITS[@]}"
     echo "autostart on: Mach and the panel start at every login"

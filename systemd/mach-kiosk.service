@@ -1,6 +1,6 @@
 [Unit]
 Description=Mach panel (Chromium kiosk)
-After=mach.service graphical-session.target
+After=mach.service
 Wants=mach.service
 
 [Service]
@@ -11,4 +11,4 @@ Restart=always
 RestartSec=2
 
 [Install]
-WantedBy=graphical-session.target
+WantedBy=default.target
