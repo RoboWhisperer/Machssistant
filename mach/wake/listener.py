@@ -108,7 +108,18 @@ class Listener:
             )
         except Exception as exc:  # noqa: BLE001
             self.log(f"microphone open failed: {exc}")
-            self.bus.notice(f"Microphone open failed: {exc}", "warn")
+            # ALSA says "Error querying device -1" when there is no microphone.
+            # Show a plain message on the screen, not the raw ALSA error.
+            try:
+                found = any(
+                    d.get("max_input_channels", 0) > 0 for d in sd.query_devices()
+                )
+            except Exception:  # noqa: BLE001
+                found = True
+            if found:
+                self.bus.notice(f"Microphone open failed: {exc}", "warn")
+            else:
+                self.bus.notice("No microphone found. Voice input is off. Hold the button to type.", "warn")
             return
 
         self.log("listening for the wake word")
